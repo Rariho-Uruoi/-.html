@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#20262e" />
+<title>ひだまり｜生活記録</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+<script>
+  tailwind.config = {
+    theme: { extend: {
+      colors: { ink:'#20262e', surface:'#2a313b', surface2:'#333b46', line:'#3a424e', cream:'#e7e4dc', muted:'#98a2af',
+        sky:'#94b8d4', sand:'#d9c39b', sage:'#9cc4a0', lilac:'#b6a9d6', clay:'#d6a08c' },
+      fontFamily: { round:['"M PLUS Rounded 1c"','"Hiragino Maru Gothic ProN"','"Hiragino Sans"','"Yu Gothic"','system-ui','sans-serif'] }
+    } }
+  }
+</script>
+
+<style>
+  html,body{ -webkit-tap-highlight-color: transparent; }
+  body{ font-family:'M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Hiragino Sans','Yu Gothic',system-ui,sans-serif; }
+  .no-bar{ scrollbar-width:none; -ms-overflow-style:none; }
+  .no-bar::-webkit-scrollbar{ display:none; }
+  .press{ transition: transform .12s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease, opacity .18s ease; }
+  .press:active{ transform: scale(.96); }
+  .qchip{ font-size:12px; font-weight:700; border-radius:9999px; padding:6px 13px; background:#2a313b; border:1px solid rgba(58,66,78,.7); color:#c7ccd4; }
+  @keyframes toastIn{ from{opacity:0; transform:translate(-50%,8px);} to{opacity:1; transform:translate(-50%,0);} }
+  .toast-show{ animation: toastIn .2s ease both; }
+  @keyframes sheetUp{ from{transform:translateY(100%);} to{transform:translateY(0);} }
+  .sheet-panel{ animation: sheetUp .22s ease both; }
+  .matrix{ display:grid; grid-template-columns:28px repeat(7,1fr); }
+  .cell{ height:18px; border-right:1px solid rgba(255,255,255,.06); border-bottom:1px solid rgba(255,255,255,.04); position:relative; }
+  .cell.hourline{ border-bottom:1px solid rgba(255,255,255,.10); }
+  .dot{ width:5px; height:5px; border-radius:9999px; }
+  button:focus-visible, textarea:focus-visible{ outline:2px solid #94b8d4; outline-offset:2px; }
+  @media (prefers-reduced-motion: reduce){ *{ transition:none!important; animation:none!important; } }
+</style>
+</head>
+
+<body class="bg-black text-cream antialiased">
+
+<div class="min-h-screen w-full flex justify-center bg-[#15191f]">
+  <div id="app" class="relative w-full max-w-[420px] min-h-screen bg-ink flex flex-col shadow-2xl overflow-hidden">
+
+    <!-- ヘッダー -->
+    <header class="px-5 pt-4 pb-3 flex items-center justify-between border-b border-line/60 bg-ink/95 backdrop-blur sticky top-0 z-20">
+      <div class="flex items-center gap-2.5">
+        <span class="relative grid place-items-center w-9 h-9 rounded-full"
+              style="background:radial-gradient(circle at 50% 45%, #e7cf9b 0%, #d9c39b 55%, #c7a86f 100%); box-shadow:0 0 14px rgba(217,195,155,.35);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7a5e2f" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/>
+          </svg>
+        </span>
+        <div class="leading-tight"><div class="font-extrabold text-[19px] tracking-wide">ひだまり</div><div class="text-[11px] text-muted -mt-0.5">生活記録</div></div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <div id="todayPill" class="text-[11px] font-medium text-sand bg-sand/10 border border-sand/20 rounded-full px-2.5 py-1"></div>
+        <button id="gearBtn" class="press w-9 h-9 grid place-items-center rounded-full text-muted hover:text-cream hover:bg-surface2" aria-label="設定">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 overflow-y-auto overscroll-contain pb-28">
+
+      <!-- ===== 記録タブ ===== -->
+      <section id="view-record" class="hidden px-4 pt-4 space-y-5">
+
+        <div>
+          <h2 class="text-[13px] font-bold text-muted mb-2 px-1">いつの記録？</h2>
+          <div id="dayStrip" class="no-bar flex gap-2 overflow-x-auto pb-1 -mx-1 px-1"></div>
+        </div>
+
+        <!-- 時間（複数選択） -->
+        <div>
+          <div class="flex items-baseline justify-between px-1 mb-2">
+            <h2 class="text-[13px] font-bold text-muted">なん時のこと？　<span class="font-normal text-muted/60 text-[11px]">複数えらべます</span></h2>
+            <span id="hourCount" class="text-[11px] font-bold"></span>
+          </div>
+          <div id="hourStrip" class="no-bar flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1"></div>
+          <div id="quickSelect" class="flex flex-wrap gap-1.5 mt-2.5">
+            <button data-block="clear" class="press text-[12px] font-bold rounded-full px-3 py-1.5 border" style="color:#d6a08c;border-color:rgba(214,160,140,.35);background:rgba(214,160,140,.08)">クリア</button>
+            <button data-block="0-5"  class="qchip press">深夜</button>
+            <button data-block="6-11" class="qchip press">朝</button>
+            <button data-block="12-17" class="qchip press">昼</button>
+            <button data-block="18-23" class="qchip press">夜</button>
+            <button data-block="all"  class="press text-[12px] font-bold rounded-full px-3 py-1.5 border border-sky/40 text-sky" style="background:rgba(148,184,212,.12)">全部</button>
+          </div>
+        </div>
+
+        <div id="slotLabel" class="text-center text-[13px] text-cream/85 bg-surface/60 border border-line/50 rounded-xl py-2"></div>
+
+        <!-- なにをしてた -->
+        <div>
+          <h2 class="text-[13px] font-bold text-muted mb-2 px-1">なにをしてた？　<span class="font-normal text-muted/70">（タップで記録）</span></h2>
+          <div id="toggles" class="grid grid-cols-4 gap-2.5"></div>
+          <button id="awakeToggle" data-toggle="awake" class="press w-full mt-2.5 rounded-2xl border-2 flex items-center justify-center gap-2.5 py-3">
+            <svg id="awakeIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+            <span class="text-[14px] font-bold">中途覚醒</span>
+            <span class="text-[11px] text-muted">夜中に目が覚めた時間</span>
+            <span id="awakeMixed" class="text-[10px] font-bold text-cream/80 bg-black/30 rounded px-1" style="display:none">一部</span>
+          </button>
+        </div>
+
+        <!-- きぶん -->
+        <div>
+          <div class="flex items-baseline justify-between px-1 mb-2">
+            <h2 class="text-[13px] font-bold text-muted">きぶんは？</h2><span id="moodLabel" class="text-[14px] font-bold">えらんでね</span>
+          </div>
+          <div id="mood" class="flex justify-between gap-1.5"></div>
+          <div class="flex justify-between text-[10px] text-muted/70 mt-1.5 px-1"><span>つらい</span><span>いい</span></div>
+        </div>
+
+        <!-- つかれ／元気 -->
+        <div>
+          <div class="flex items-baseline justify-between px-1 mb-2">
+            <h2 class="text-[13px] font-bold text-muted">つかれ／元気は？</h2><span id="energyLabel" class="text-[14px] font-bold">えらんでね</span>
+          </div>
+          <div id="energy" class="flex justify-between gap-1.5"></div>
+          <div class="flex justify-between text-[10px] text-muted/70 mt-1.5 px-1"><span>へとへと</span><span>元気いっぱい</span></div>
+        </div>
+
+        <!-- ひとことメモ -->
+        <div>
+          <h2 class="text-[13px] font-bold text-muted mb-2 px-1">ひとこと　<span class="font-normal text-muted/70">（任意）</span></h2>
+          <textarea id="memo" rows="2" maxlength="120" placeholder="書きたいときだけでOK（例：あまり眠れなかった）"
+            class="w-full resize-none rounded-2xl bg-surface border border-line/70 px-4 py-3 text-[15px] text-cream placeholder:text-muted/60 focus:border-sky/60"></textarea>
+        </div>
+
+        <div class="h-2"></div>
+      </section>
+
+      <!-- ===== 報告タブ ===== -->
+      <section id="view-report" class="hidden px-4 pt-4 space-y-5">
+
+        <div class="flex items-center justify-between bg-surface/60 border border-line/50 rounded-2xl px-2 py-2">
+          <button data-week="-1" class="press w-10 h-10 grid place-items-center rounded-xl hover:bg-surface2 text-cream/80" aria-label="前の週">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div id="weekTitle" class="text-center text-[14px] font-bold"></div>
+          <button data-week="1" class="press w-10 h-10 grid place-items-center rounded-xl hover:bg-surface2 text-cream/80" aria-label="次の週">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <div id="summary" class="grid grid-cols-2 gap-2.5"></div>
+
+        <div class="bg-surface/50 border border-line/50 rounded-2xl p-3">
+          <h2 class="text-[14px] font-bold mb-2 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sky"></span>生活リズム（睡眠と活動）</h2>
+          <div id="matrix" class="matrix rounded-lg overflow-hidden bg-ink/40"></div>
+          <div id="matrixLegend" class="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3 text-[12px] text-cream/85"></div>
+        </div>
+
+        <div class="bg-surface/50 border border-line/50 rounded-2xl p-3">
+          <h2 class="text-[14px] font-bold mb-2.5 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sage"></span>きぶんの記録（1週間）</h2>
+          <div id="moodStrip" class="grid grid-cols-7 gap-1"></div>
+        </div>
+
+        <div class="bg-surface/50 border border-line/50 rounded-2xl p-3">
+          <h2 class="text-[14px] font-bold mb-2.5 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sand"></span>つかれ／元気の記録（1週間）</h2>
+          <div id="energyStrip" class="grid grid-cols-7 gap-1"></div>
+          <div class="flex justify-between text-[10px] text-muted/70 mt-2 px-0.5"><span>空っぽ＝へとへと</span><span>満タン＝元気</span></div>
+        </div>
+
+        <div class="bg-surface/50 border border-line/50 rounded-2xl p-3">
+          <h2 class="text-[14px] font-bold mb-2 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sage"></span>服薬チェック</h2>
+          <div id="meds" class="grid grid-cols-7 gap-1.5"></div>
+        </div>
+
+        <div class="bg-surface/50 border border-line/50 rounded-2xl p-3">
+          <h2 class="text-[14px] font-bold mb-2 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sand"></span>ひとことメモ</h2>
+          <div id="memos" class="space-y-2"></div>
+        </div>
+
+        <div class="h-2"></div>
+      </section>
+    </main>
+
+    <!-- 下タブ -->
+    <nav class="absolute bottom-0 inset-x-0 z-20 bg-surface/95 backdrop-blur border-t border-line/70 grid grid-cols-2 px-3 pt-2 pb-[max(10px,env(safe-area-inset-bottom))]">
+      <button data-tab="record" class="tabbtn press flex flex-col items-center gap-1 py-1.5 rounded-2xl">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span class="text-[11px] font-bold">記録する</span>
+      </button>
+      <button data-tab="report" class="tabbtn press flex flex-col items-center gap-1 py-1.5 rounded-2xl">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="11" width="3" height="6" rx="1"/><rect x="12" y="7" width="3" height="10" rx="1"/><rect x="17" y="13" width="3" height="4" rx="1"/></svg>
+        <span class="text-[11px] font-bold">先生に見せる</span>
+      </button>
+    </nav>
+
+    <!-- 設定シート -->
+    <div id="sheet" class="hidden absolute inset-0 z-40">
+      <div id="sheetBack" class="absolute inset-0 bg-black/55"></div>
+      <div id="sheetPanel" class="absolute inset-x-0 bottom-0 bg-surface border-t border-line rounded-t-3xl p-5 pb-8">
+        <div class="w-10 h-1 bg-line rounded-full mx-auto mb-4"></div>
+        <h3 class="text-[15px] font-bold mb-3">設定</h3>
+        <div id="storeStatus" class="text-[12px] leading-relaxed rounded-xl px-3 py-2.5 mb-4"></div>
+        <button id="reseedBtn" class="press w-full text-left rounded-2xl bg-surface2 border border-line px-4 py-3 mb-2.5 text-[14px]">サンプルデータを読み込み直す</button>
+        <div id="clearWrap"></div>
+        <button id="sheetClose" class="press w-full mt-4 rounded-2xl border border-sky/40 text-cream font-bold py-3" style="background:rgba(148,184,212,.15)">閉じる</button>
+      </div>
+    </div>
+
+    <div id="toast" class="hidden absolute left-1/2 bottom-24 z-50 text-[13px] font-bold text-ink bg-sage rounded-full px-4 py-2 shadow-lg"></div>
+  </div>
+</div>
+
+<script>
+/* ひだまり｜生活記録 ─ 端末内(localStorage)へ自動保存。保存不可な環境ではサンプル表示にフォールバック。 */
+
+const C = {
+  sky:'#94b8d4', sand:'#d9c39b', sage:'#9cc4a0', lilac:'#b6a9d6', clay:'#d6a08c',
+  mood:['#8593a6','#93acc4','#d2c39b','#a9c79a','#8fc086'],
+  energy:['#cf9d8b','#d6b48f','#d2c39b','#bcc79a','#9cc4a0']
+};
+const MOOD_WORDS   = ['とてもつらい','つらい','ふつう','わりといい','とてもいい'];
+const ENERGY_WORDS = ['へとへと','つかれ気味','ふつう','元気','元気いっぱい'];
+const WD = ['日','月','火','水','木','金','土'];
+const MUTED = '#98a2af';
+
+const pad = n => String(n).padStart(2,'0');
+const fmt = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s => { const [y,m,dd]=s.split('-').map(Number); return new Date(y,m-1,dd); };
+const addDays = (d,n)=>{ const x=new Date(d); x.setDate(x.getDate()+n); return x; };
+function mondayOf(d){ const x=new Date(d); const wd=(x.getDay()+6)%7; return addDays(x,-wd); }
+
+const NOW = new Date();
+const TODAY = fmt(NOW);
+
+const STORE_KEY = 'hidamari_kiroku_v1';
+const storage = {
+  available: (()=>{ try{ const k='__hd_t'; localStorage.setItem(k,'1'); localStorage.removeItem(k); return true; }catch(e){ return false; } })(),
+  load(){ try{ return JSON.parse(localStorage.getItem(STORE_KEY)); }catch(e){ return null; } },
+  save(o){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(o)); }catch(e){} }
+};
+
+const state = { records:{}, selDate:TODAY, selHours:new Set([NOW.getHours()]), reportWeek:fmt(mondayOf(NOW)), tab:'report' };
+function persist(){ storage.save({ v:1, records: state.records }); }
+
+const emptyHour = ()=>({ sleep:false, awake:false, meal:false, med:false, activity:false, mood:null, fatigue:null, memo:'' });
+function day(ds){ if(!state.records[ds]) state.records[ds]={hours:{}}; return state.records[ds]; }
+function hour(ds,h){ const d=day(ds); if(!d.hours[h]) d.hours[h]=emptyHour(); return d.hours[h]; }   // 書き込み用（生成あり）
+function peek(ds,h){ return dayHours(ds)[h]; }                                                       // 読み取り用（生成なし）
+
+/* ---- 選択中の時間 ---- */
+function selArr(){ return [...state.selHours].sort((a,b)=>a-b); }
+function valuesOf(key){ return selArr().map(h=>{ const r=peek(state.selDate,h); return r? r[key] : (key==='memo'?'':null); }); }
+function commonValue(key){ const vs=valuesOf(key); if(!vs.length) return null; const f=vs[0]; return vs.every(v=>v===f)?f:null; }
+function isMixed(key){ const vs=valuesOf(key); if(vs.length<2) return false; const f=vs[0]; return !vs.every(v=>v===f); }
+function toggleState(key){
+  const hs=selArr(); if(!hs.length) return {on:false,off:true,mixed:false,empty:true};
+  let on=0; hs.forEach(h=>{ if(peek(state.selDate,h)?.[key]) on++; });
+  return { empty:false, on:on===hs.length, off:on===0, mixed:on>0&&on<hs.length };
+}
+function fmtSelection(){
+  const hs=selArr(); if(!hs.length) return null;
+  const min=hs[0], max=hs[hs.length-1];
+  if(hs.length===1) return `${min}時`;
+  if(max-min+1===hs.length) return `${min}〜${max}時（${hs.length}つ）`;
+  return `${hs.length}個の時間`;
+}
+
+/* ---- アイコン ---- */
+function faceSVG(level, active){
+  const col = active ? C.mood[level-1] : '#7c8590';
+  const mouths = ['M8 17 Q12 13 16 17','M8.5 16 Q12 14.6 15.5 16','M8.5 15.5 H15.5','M8.5 15 Q12 16.6 15.5 15','M8 14.6 Q12 18.4 16 14.6'];
+  const brows = level===1 ? '<path d="M8 9.6 L10.2 10.6 M16 9.6 L13.8 10.6"/>' : '';
+  const eyes = level===5
+    ? '<path d="M8.2 11.2 Q9 10.2 9.8 11.2 M14.2 11.2 Q15 10.2 15.8 11.2"/>'
+    : '<circle cx="9" cy="11" r=".78" fill="'+col+'" stroke="none"/><circle cx="15" cy="11" r=".78" fill="'+col+'" stroke="none"/>';
+  return `<svg width="100%" height="100%" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/>${eyes}${brows}<path d="${mouths[level-1]}"/></svg>`;
+}
+function batterySVG(level, active){
+  const has = level!=null;
+  const col = !has ? '#3a424e' : (active ? C.energy[level-1] : '#6b7480');
+  const fw = has ? (level/5)*17.5 : 0;
+  return `<svg width="100%" height="100%" viewBox="0 0 30 16" fill="none"><rect x="2" y="3.2" width="22" height="9.6" rx="2.6" stroke="${col}" stroke-width="1.6"/><rect x="25" y="5.8" width="2.6" height="4.4" rx="1" fill="${col}"/>${has?`<rect x="4" y="5" width="${fw}" height="6" rx="1.4" fill="${col}"/>`:''}</svg>`;
+}
+function eventMarkerSVG(type){
+  const col={meal:C.sand,med:C.sage,activity:C.lilac}[type], out='rgba(12,15,20,.5)';
+  if(type==='meal') return `<svg width="11" height="11" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.4" fill="${col}" stroke="${out}" stroke-width="1"/></svg>`;
+  if(type==='med') return `<svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 1.4v9.2M1.4 6h9.2" stroke="${out}" stroke-width="4" stroke-linecap="round"/><path d="M6 1.4v9.2M1.4 6h9.2" stroke="${col}" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+  return `<svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 1.6 L10.7 10.2 L1.3 10.2 Z" fill="${col}" stroke="${out}" stroke-width="1" stroke-linejoin="round"/></svg>`;
+}
+function awakeMarkerSVG(px){ px=px||13; const c='rgba(40,22,16,.72)'; return `<svg width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.4" fill="${c}" stroke="none"/></svg>`; }
+function legItem(t,label){ return `<span class="flex items-center gap-1.5"><span class="inline-flex">${eventMarkerSVG(t)}</span>${label}</span>`; }
+
+/* ---- ダミーデータ ---- */
+function seed(){
+  state.records={};
+  const arch=['low','meh','low','ok','good','meh','ok','low','meh','ok','good','ok','meh','good'];
+  for(let back=13; back>=0; back--) buildDay(fmt(addDays(NOW,-back)), arch[(13-back)%arch.length], back);
+}
+function set(ds,h,p){ Object.assign(hour(ds,h),p); }
+function buildDay(ds,type,back){
+  let s,e,nap=null;
+  if(type==='low'){ s=2;e=11; } else if(type==='meh'){ s=1;e=8;nap=[15,16]; } else if(type==='ok'){ s=0;e=7; } else { s=23;e=7; }
+  for(let h=0;h<24;h++){ let sl=false; if(s>e){ if(h>=s||h<e) sl=true; } else { if(h>=s&&h<e) sl=true; } if(nap&&h>=nap[0]&&h<nap[1]) sl=true; if(sl) set(ds,h,{sleep:true}); }
+  if(type==='meh') set(ds,3,{awake:true});                 // 中途覚醒の例
+  if(type==='low'&&back%4===2) set(ds,4,{awake:true});
+  if(type!=='low') set(ds,8,{meal:true});
+  if(!(type==='low'&&back%2===0)) set(ds,13,{meal:true});
+  set(ds,19,{meal:true});
+  if(back!==4) set(ds,8,{med:true});
+  if(type!=='low'||back!==1) set(ds,20,{med:true});
+  if(type==='good'){ set(ds,11,{activity:true}); set(ds,16,{activity:true}); } else if(type==='ok'){ set(ds,16,{activity:true}); }
+  const mm={low:1,meh:2,ok:3,good:4}, fm={low:1,meh:2,ok:3,good:4};
+  let m=mm[type], f=fm[type]; if(back<=2&&type!=='low'){ m=Math.min(5,m+1); f=Math.min(5,f+1); }
+  [9,14,21].forEach(h=> set(ds,h,{mood:Math.max(1,Math.min(5,m)), fatigue:Math.max(1,Math.min(5,f))}));
+  if(back===0) set(ds,21,{memo:'今日はわりと落ち着いてた'});
+  else if(back===4) set(ds,9,{memo:'朝の薬うっかり忘れた'});
+  else if(back===6) set(ds,21,{memo:'頭が重くて動けない…'});
+  else if(back===2) set(ds,16,{memo:'散歩できた。気分まし'});
+}
+
+/* ---- 集計 ---- */
+function weekDates(){ const st=parse(state.reportWeek); return Array.from({length:7},(_,i)=>fmt(addDays(st,i))); }
+function dayHours(ds){ return (state.records[ds]?.hours)||{}; }
+function sleepHours(ds){ const h=dayHours(ds); let n=0; for(let i=0;i<24;i++){ if(h[i]?.sleep && !h[i]?.awake) n++; } return n; }
+function tookMed(ds){ const h=dayHours(ds); for(let i=0;i<24;i++) if(h[i]?.med) return true; return false; }
+function hasAnyData(ds){ const h=dayHours(ds); for(let i=0;i<24;i++){ const r=h[i]; if(r&&(r.sleep||r.awake||r.meal||r.med||r.activity||r.mood!=null||r.fatigue!=null||r.memo)) return true; } return false; }
+function dailyAvg(ds,key){ const h=dayHours(ds); let s=0,c=0; for(let i=0;i<24;i++){ const v=h[i]?.[key]; if(v!=null){ s+=v; c++; } } return c? s/c : null; }
+
+/* ===================== 記録タブ ===================== */
+function renderDayStrip(){
+  const el=document.getElementById('dayStrip'); el.innerHTML='';
+  for(let back=9; back>=0; back--){
+    const d=addDays(NOW,-back), ds=fmt(d), sel=ds===state.selDate, isToday=ds===TODAY;
+    const b=document.createElement('button');
+    b.className=`press shrink-0 w-[58px] rounded-2xl py-2 flex flex-col items-center border-2 ${sel?'bg-sage/15 border-sage text-cream':'bg-surface border-line/50 text-muted'}`;
+    b.dataset.date=ds;
+    b.innerHTML=`<span class="text-[11px] ${sel?'text-sage':''}">${isToday?'今日':WD[d.getDay()]}</span><span class="text-[18px] font-bold leading-tight ${sel?'text-cream':'text-cream/80'}">${d.getDate()}</span>`;
+    el.appendChild(b);
+  }
+  requestAnimationFrame(()=>{ el.querySelector('[data-date="'+state.selDate+'"]')?.scrollIntoView({inline:'center',block:'nearest'}); });
+}
+let hourScrolled=false;
+function renderHourStrip(){
+  const el=document.getElementById('hourStrip'); el.innerHTML='';
+  for(let h=0; h<24; h++){
+    const rec=dayHours(state.selDate)[h];
+    const filled=rec&&(rec.sleep||rec.awake||rec.meal||rec.med||rec.activity||rec.mood!=null||rec.fatigue!=null||rec.memo);
+    const sel=state.selHours.has(h);
+    const b=document.createElement('button');
+    b.className=`press relative shrink-0 w-[46px] rounded-xl py-2 flex flex-col items-center border-2 ${sel?'border-sky text-cream':'bg-surface border-line/50 text-muted'}`;
+    if(sel) b.style.background='rgba(148,184,212,.26)';
+    b.dataset.hour=h;
+    b.innerHTML=`<span class="text-[15px] font-bold ${sel?'text-cream':'text-cream/75'}">${h}</span><span class="text-[9px] ${sel?'text-sky':'text-muted/70'}">時</span>${filled?`<span class="absolute bottom-1 w-1 h-1 rounded-full" style="background:${sel?'#e7e4dc':'rgba(156,196,160,.85)'}"></span>`:''}`;
+    el.appendChild(b);
+  }
+  const cnt=document.getElementById('hourCount'); const n=state.selHours.size;
+  cnt.textContent = n? `${n}個 選択中` : '選択なし'; cnt.style.color = n? C.sky : MUTED;
+  if(!hourScrolled){ requestAnimationFrame(()=>{ el.querySelector('[data-hour="'+NOW.getHours()+'"]')?.scrollIntoView({inline:'center',block:'nearest'}); }); hourScrolled=true; }
+}
+function renderSlotLabel(){
+  const el=document.getElementById('slotLabel'); const sel=fmtSelection();
+  if(!sel){ el.innerHTML=`<span class="text-muted">上で時間を選んでね</span>`; return; }
+  const d=parse(state.selDate);
+  el.innerHTML=`<span class="text-muted">記録中：</span><span class="font-bold">${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）${sel}</span>`;
+}
+const TOGGLE_DEFS=[
+  {key:'sleep',color:'sky',label:'睡眠',icon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>'},
+  {key:'meal',color:'sand',label:'食事',icon:'<path d="M4 3v7a2 2 0 0 0 2 2 2 2 0 0 0 2-2V3M6 12v9"/><path d="M18 3c-1.7 0-3 2-3 4.5S16 12 18 12s3-2 3-4.5S19.7 3 18 3Zm0 9v9"/>'},
+  {key:'med',color:'sage',label:'服薬',icon:'<rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-45 12 12)"/><path d="M8.5 8.5l7 7"/>'},
+  {key:'activity',color:'lilac',label:'活動',icon:'<circle cx="12" cy="5" r="2"/><path d="M12 8v6m0 0l-3 6m3-6l3 6M7 11l5-1 5 1"/>'}
+];
+function renderToggles(){
+  const el=document.getElementById('toggles'); el.innerHTML='';
+  TOGGLE_DEFS.forEach(d=>{
+    const st=toggleState(d.key), col=C[d.color];
+    const b=document.createElement('button'); b.dataset.toggle=d.key;
+    b.className='press relative aspect-square rounded-2xl flex flex-col items-center justify-center gap-1.5 border-2';
+    let badge='';
+    if(st.on){ b.style.background=col+'2e'; b.style.borderColor=col; b.style.color='#e7e4dc'; b.style.boxShadow='inset 0 0 22px '+col+'22'; }
+    else if(st.mixed){ b.style.background=col+'14'; b.style.borderColor=col+'99'; b.style.color='#e7e4dc'; b.style.boxShadow='none';
+      badge=`<span class="absolute top-1 right-1.5 text-[8px] font-bold text-cream/80 bg-black/30 rounded px-1 leading-tight">一部</span>`; }
+    else { b.style.background='#2a313b'; b.style.borderColor='rgba(58,66,78,.6)'; b.style.color='#98a2af'; b.style.boxShadow='none'; }
+    const ic=(st.on||st.mixed)?col:'currentColor';
+    b.innerHTML=`${badge}<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${ic}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d.icon}</svg><span class="text-[12px] font-bold">${d.label}</span>`;
+    el.appendChild(b);
+  });
+}
+function renderAwake(){
+  const b=document.getElementById('awakeToggle'), st=toggleState('awake'), col=C.clay;
+  if(st.on){ b.style.background=col+'2e'; b.style.borderColor=col; b.style.color='#e7e4dc'; }
+  else if(st.mixed){ b.style.background=col+'14'; b.style.borderColor=col+'99'; b.style.color='#e7e4dc'; }
+  else { b.style.background='#2a313b'; b.style.borderColor='rgba(58,66,78,.6)'; b.style.color='#98a2af'; }
+  document.getElementById('awakeIcon').setAttribute('stroke', (st.on||st.mixed)?col:'#98a2af');
+  document.getElementById('awakeMixed').style.display = st.mixed?'inline':'none';
+}
+function renderMood(){
+  const el=document.getElementById('mood'); el.innerHTML='';
+  const cur=commonValue('mood');
+  for(let lv=1; lv<=5; lv++){
+    const active=cur===lv;
+    const b=document.createElement('button'); b.dataset.mood=lv;
+    b.className='press grid place-items-center rounded-2xl border-2'; b.style.width='100%'; b.style.aspectRatio='1';
+    if(active){ b.style.background=C.mood[lv-1]+'26'; b.style.borderColor=C.mood[lv-1]; b.style.transform='scale(1.06)'; }
+    else { b.style.background='#2a313b'; b.style.borderColor='rgba(58,66,78,.5)'; }
+    const p=document.createElement('div'); p.style.width='80%'; p.style.height='80%'; p.innerHTML=faceSVG(lv,active); b.appendChild(p);
+    el.appendChild(b);
+  }
+  const lab=document.getElementById('moodLabel');
+  if(state.selHours.size===0){ lab.textContent='—'; lab.style.color=MUTED; }
+  else if(cur!=null){ lab.textContent=MOOD_WORDS[cur-1]; lab.style.color=C.mood[cur-1]; }
+  else if(isMixed('mood')){ lab.textContent='（バラバラ）'; lab.style.color=MUTED; }
+  else { lab.textContent='えらんでね'; lab.style.color=MUTED; }
+}
+function renderEnergy(){
+  const el=document.getElementById('energy'); el.innerHTML='';
+  const cur=commonValue('fatigue');
+  for(let lv=1; lv<=5; lv++){
+    const active=cur===lv;
+    const b=document.createElement('button'); b.dataset.energy=lv;
+    b.className='press grid place-items-center rounded-2xl border-2'; b.style.width='100%'; b.style.aspectRatio='1';
+    if(active){ b.style.background=C.energy[lv-1]+'26'; b.style.borderColor=C.energy[lv-1]; b.style.transform='scale(1.06)'; }
+    else { b.style.background='#2a313b'; b.style.borderColor='rgba(58,66,78,.5)'; }
+    const p=document.createElement('div'); p.style.width='76%'; p.style.height='42%'; p.innerHTML=batterySVG(lv,active); b.appendChild(p);
+    el.appendChild(b);
+  }
+  const lab=document.getElementById('energyLabel');
+  if(state.selHours.size===0){ lab.textContent='—'; lab.style.color=MUTED; }
+  else if(cur!=null){ lab.textContent=ENERGY_WORDS[cur-1]; lab.style.color=C.energy[cur-1]; }
+  else if(isMixed('fatigue')){ lab.textContent='（バラバラ）'; lab.style.color=MUTED; }
+  else { lab.textContent='えらんでね'; lab.style.color=MUTED; }
+}
+function commonMemo(){ const vs=valuesOf('memo'); if(!vs.length) return ''; const f=vs[0]; return vs.every(v=>v===f)?f:''; }
+function renderMemo(){ document.getElementById('memo').value=commonMemo(); }
+function applyDim(){ const empty=state.selHours.size===0; ['toggles','awakeToggle','mood','energy','memo'].forEach(id=>{ document.getElementById(id).style.opacity=empty?'0.4':'1'; }); }
+function renderRecord(){ renderDayStrip(); renderHourStrip(); renderSlotLabel(); renderToggles(); renderAwake(); renderMood(); renderEnergy(); renderMemo(); applyDim(); }
+
+/* ===================== 報告タブ ===================== */
+function renderWeekTitle(){
+  const dts=weekDates(), a=parse(dts[0]), b=parse(dts[6]), same=state.reportWeek===fmt(mondayOf(NOW));
+  document.getElementById('weekTitle').innerHTML=`${same?'<span class="text-sand">今週</span> · ':''}${a.getMonth()+1}/${a.getDate()} – ${b.getMonth()+1}/${b.getDate()}`;
+}
+function renderSummary(){
+  const dts=weekDates();
+  let sS=0,sC=0; dts.forEach(ds=>{ if(hasAnyData(ds)){ sS+=sleepHours(ds); sC++; }}); const avgSleep=sC?sS/sC:0;
+  let medDays=0,dataDays=0; dts.forEach(ds=>{ if(hasAnyData(ds)){ dataDays++; if(tookMed(ds)) medDays++; }});
+  let mS=0,mC=0; dts.forEach(ds=>{ const v=dailyAvg(ds,'mood'); if(v!=null){mS+=v;mC++;}}); const mLvl=mC?Math.round(mS/mC):null;
+  let eS=0,eC=0; dts.forEach(ds=>{ const v=dailyAvg(ds,'fatigue'); if(v!=null){eS+=v;eC++;}}); const eLvl=eC?Math.round(eS/eC):null;
+  const card=(label,valueHTML,sub)=>`<div class="bg-surface/60 border border-line/50 rounded-2xl px-3 py-3 text-center"><div class="text-[11px] text-muted mb-1.5">${label}</div><div class="leading-none flex items-center justify-center min-h-[26px]">${valueHTML}</div><div class="text-[10px] text-muted/80 mt-1.5">${sub}</div></div>`;
+  const sleepV=`<span class="text-[22px] font-extrabold" style="color:${C.sky}">${avgSleep.toFixed(1)}</span><span class="text-[13px] font-bold ml-0.5" style="color:${C.sky}">時間</span>`;
+  const medV=`<span class="text-[22px] font-extrabold" style="color:${C.sage}">${medDays}</span><span class="text-[13px] font-bold ml-0.5" style="color:${C.sage}">/${dataDays||7}日</span>`;
+  const moodV = mLvl ? `<div class="flex items-center justify-center gap-1.5"><div style="width:24px;height:24px">${faceSVG(mLvl,true)}</div><span class="text-[15px] font-bold" style="color:${C.mood[mLvl-1]}">${MOOD_WORDS[mLvl-1]}</span></div>` : `<span class="text-[15px] text-muted">—</span>`;
+  const energyV = eLvl ? `<div class="flex items-center justify-center gap-1.5"><div style="width:30px;height:16px">${batterySVG(eLvl,true)}</div><span class="text-[15px] font-bold" style="color:${C.energy[eLvl-1]}">${ENERGY_WORDS[eLvl-1]}</span></div>` : `<span class="text-[15px] text-muted">—</span>`;
+  document.getElementById('summary').innerHTML = card('平均睡眠',sleepV,'1日あたり')+card('服薬',medV,'飲めた日')+card('きぶん（平均）',moodV,mLvl?'':'記録なし')+card('つかれ／元気（平均）',energyV,eLvl?'':'記録なし');
+}
+function renderMatrix(){
+  const el=document.getElementById('matrix'); el.innerHTML='';
+  const dts=weekDates();
+  el.appendChild(document.createElement('div'));
+  dts.forEach(ds=>{
+    const d=parse(ds), isToday=ds===TODAY;
+    const head=document.createElement('div'); head.className='text-center pb-1.5';
+    head.innerHTML=`<div class="text-[11px] font-bold ${isToday?'text-sand':'text-cream/80'}">${WD[d.getDay()]}</div><div class="text-[10px] ${isToday?'text-sand/80':'text-muted/70'}">${d.getDate()}</div>`;
+    el.appendChild(head);
+  });
+  for(let h=0; h<24; h++){
+    const lbl=document.createElement('div'); lbl.className='text-right pr-1.5 text-[10px] text-muted/70 leading-[18px]'; lbl.textContent=(h%3===0)?h:''; el.appendChild(lbl);
+    dts.forEach(ds=>{
+      const rec=dayHours(ds)[h], c=document.createElement('div'); c.className='cell'+((h%6===0)?' hourline':'');
+      if(rec?.awake) c.style.background=C.clay+'cc';
+      else if(rec?.sleep) c.style.background=C.sky+'cc';
+      const marks=[];
+      if(rec?.awake) marks.push(awakeMarkerSVG(13));
+      if(rec){ if(rec.meal)marks.push(eventMarkerSVG('meal')); if(rec.med)marks.push(eventMarkerSVG('med')); if(rec.activity)marks.push(eventMarkerSVG('activity')); }
+      if(marks.length){ c.style.display='flex'; c.style.alignItems='center'; c.style.justifyContent='center'; c.style.gap='2px'; c.innerHTML=marks.join(''); }
+      el.appendChild(c);
+    });
+  }
+  document.getElementById('matrixLegend').innerHTML =
+    `<span class="flex items-center gap-1.5"><span class="inline-block rounded-sm" style="width:16px;height:13px;background:${C.sky}cc"></span>睡眠</span>`+
+    `<span class="flex items-center gap-1.5"><span class="inline-grid place-items-center rounded-sm" style="width:16px;height:14px;background:${C.clay}cc">${awakeMarkerSVG(11)}</span>中途覚醒</span>`+
+    legItem('meal','食事')+legItem('med','服薬')+legItem('activity','活動');
+}
+function renderMoodStrip(){
+  const el=document.getElementById('moodStrip'); el.innerHTML='';
+  weekDates().forEach(ds=>{
+    const d=parse(ds), v=dailyAvg(ds,'mood'), lvl=v?Math.round(v):null, isToday=ds===TODAY, col=lvl?C.mood[lvl-1]:'#3a424e';
+    const inner = lvl ? `<div class="grid place-items-center rounded-full" style="width:36px;height:36px;background:${col}22;border:1.5px solid ${col}"><div style="width:26px;height:26px">${faceSVG(lvl,true)}</div></div>`
+      : `<div class="grid place-items-center rounded-full" style="width:36px;height:36px;background:#2a313b;border:1.5px solid #3a424e"><span class="text-muted/40 text-[16px] leading-none">·</span></div>`;
+    const cell=document.createElement('div'); cell.className='flex flex-col items-center gap-1.5';
+    cell.innerHTML=`<span class="text-[10px] ${isToday?'text-sand':'text-muted'}">${WD[d.getDay()]}</span>${inner}`;
+    el.appendChild(cell);
+  });
+}
+function renderEnergyStrip(){
+  const el=document.getElementById('energyStrip'); el.innerHTML='';
+  weekDates().forEach(ds=>{
+    const d=parse(ds), v=dailyAvg(ds,'fatigue'), lvl=v?Math.round(v):null, isToday=ds===TODAY;
+    const cell=document.createElement('div'); cell.className='flex flex-col items-center gap-1.5';
+    cell.innerHTML=`<span class="text-[10px] ${isToday?'text-sand':'text-muted'}">${WD[d.getDay()]}</span><div class="grid place-items-center" style="height:36px"><div style="width:31px;height:17px">${batterySVG(lvl,true)}</div></div>`;
+    el.appendChild(cell);
+  });
+}
+function renderMeds(){
+  const el=document.getElementById('meds'); el.innerHTML='';
+  weekDates().forEach(ds=>{
+    const d=parse(ds), has=hasAnyData(ds), ok=tookMed(ds), isToday=ds===TODAY;
+    const box=document.createElement('div'); box.className='rounded-xl py-2 flex flex-col items-center gap-1 border';
+    box.style.borderColor=isToday?'rgba(217,195,155,.4)':'rgba(255,255,255,.06)'; box.style.background=ok?C.sage+'20':(has?C.clay+'18':'transparent');
+    const mark=!has?`<span class="text-muted/50 text-[16px] leading-none">·</span>`
+      :ok?`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${C.sage}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`
+         :`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${C.clay}" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`;
+    box.innerHTML=`<span class="text-[10px] ${isToday?'text-sand':'text-muted'}">${WD[d.getDay()]}</span>${mark}`;
+    el.appendChild(box);
+  });
+}
+function renderMemos(){
+  const el=document.getElementById('memos'); el.innerHTML='';
+  const items=[], seen=new Set();
+  weekDates().forEach(ds=>{ const h=dayHours(ds); for(let i=0;i<24;i++){ const m=h[i]?.memo; if(m){ const k=ds+'|'+m; if(!seen.has(k)){ seen.add(k); items.push({ds,hr:i,text:m}); } } } });
+  items.sort((a,b)=> a.ds<b.ds?1:a.ds>b.ds?-1:b.hr-a.hr);
+  if(!items.length){ el.innerHTML=`<div class="text-[12px] text-muted/70 py-2">この週のメモはありません</div>`; return; }
+  items.slice(0,6).forEach(it=>{
+    const d=parse(it.ds), row=document.createElement('div'); row.className='flex gap-2.5 items-start';
+    row.innerHTML=`<div class="shrink-0 text-[11px] text-sand bg-sand/10 rounded-lg px-2 py-1 font-medium">${d.getMonth()+1}/${d.getDate()}</div><div class="text-[13px] text-cream/90 leading-relaxed pt-0.5">${escapeHtml(it.text)}</div>`;
+    el.appendChild(row);
+  });
+}
+function escapeHtml(s){ return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function renderReport(){ renderWeekTitle(); renderSummary(); renderMatrix(); renderMoodStrip(); renderEnergyStrip(); renderMeds(); renderMemos(); }
+
+/* ===================== タブ・トースト・設定 ===================== */
+function setTab(t){
+  state.tab=t;
+  document.getElementById('view-record').classList.toggle('hidden', t!=='record');
+  document.getElementById('view-report').classList.toggle('hidden', t!=='report');
+  document.querySelectorAll('.tabbtn').forEach(btn=>{ const a=btn.dataset.tab===t; btn.classList.toggle('text-sage',a); btn.classList.toggle('text-muted',!a); btn.classList.toggle('bg-sage/10',a); });
+  document.querySelector('main').scrollTop=0;
+  if(t==='record') renderRecord(); else renderReport();
+}
+let toastTimer=null;
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.remove('hidden'); t.classList.remove('toast-show'); void t.offsetWidth; t.classList.add('toast-show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.add('hidden'),1100); }
+function renderStoreStatus(){
+  const el=document.getElementById('storeStatus');
+  if(storage.available){ el.textContent='✓ この端末に自動保存されています'; el.style.color=C.sage; el.style.background='rgba(156,196,160,.12)'; }
+  else{ el.innerHTML='⚠ いまの画面では保存されません。<br>このファイルをiPhoneに保存して開くと、自動保存が有効になります。'; el.style.color=C.sand; el.style.background='rgba(217,195,155,.10)'; }
+}
+function resetClearUI(){
+  document.getElementById('clearWrap').innerHTML=`<button id="clearBtn" class="press w-full text-left rounded-2xl border px-4 py-3 text-[14px] text-clay" style="border-color:rgba(214,160,140,.4);background:rgba(214,160,140,.08)">記録をすべて消去して空にする</button>`;
+  document.getElementById('clearBtn').addEventListener('click', onClearClick);
+}
+function onClearClick(){
+  document.getElementById('clearWrap').innerHTML=`<div class="rounded-2xl border px-3 py-3" style="border-color:rgba(214,160,140,.4);background:rgba(214,160,140,.08)"><div class="text-[13px] text-cream mb-2.5 text-center">すべての記録を消去しますか？<br><span class="text-[11px] text-muted">この操作は取り消せません</span></div><div class="grid grid-cols-2 gap-2"><button id="clearYes" class="press rounded-xl bg-clay text-ink font-bold py-2.5 text-[13px]">消去する</button><button id="clearNo" class="press rounded-xl bg-surface2 border border-line py-2.5 text-[13px]">やめる</button></div></div>`;
+  document.getElementById('clearYes').addEventListener('click', ()=>{ state.records={}; persist(); closeSheet(); (state.tab==='record')?renderRecord():renderReport(); toast('記録を消去しました'); });
+  document.getElementById('clearNo').addEventListener('click', resetClearUI);
+}
+function openSheet(){ resetClearUI(); renderStoreStatus(); document.getElementById('sheet').classList.remove('hidden'); const p=document.getElementById('sheetPanel'); p.classList.remove('sheet-panel'); void p.offsetWidth; p.classList.add('sheet-panel'); }
+function closeSheet(){ document.getElementById('sheet').classList.add('hidden'); }
+
+/* ===================== イベント ===================== */
+document.getElementById('dayStrip').addEventListener('click', e=>{ const b=e.target.closest('[data-date]'); if(!b)return; state.selDate=b.dataset.date; renderRecord(); });
+document.getElementById('hourStrip').addEventListener('click', e=>{ const b=e.target.closest('[data-hour]'); if(!b)return; const h=+b.dataset.hour; if(state.selHours.has(h)) state.selHours.delete(h); else state.selHours.add(h); renderRecord(); });
+document.getElementById('quickSelect').addEventListener('click', e=>{
+  const b=e.target.closest('[data-block]'); if(!b)return; const v=b.dataset.block;
+  if(v==='clear') state.selHours.clear();
+  else if(v==='all'){ for(let h=0;h<24;h++) state.selHours.add(h); }
+  else { const [s,en]=v.split('-').map(Number); for(let h=s;h<=en;h++) state.selHours.add(h); }
+  renderRecord();
+});
+document.getElementById('toggles').addEventListener('click', e=>{
+  const b=e.target.closest('[data-toggle]'); if(!b)return;
+  if(!state.selHours.size){ toast('先に時間を選んでね'); return; }
+  const k=b.dataset.toggle, turnOn=!toggleState(k).on;
+  selArr().forEach(h=>{ hour(state.selDate,h)[k]=turnOn; });
+  persist(); renderToggles(); renderHourStrip();
+  const L={sleep:'睡眠',meal:'食事',med:'服薬',activity:'活動'}; toast(`${L[k]}を${turnOn?'記録':'取り消し'} ✓`);
+});
+document.getElementById('awakeToggle').addEventListener('click', ()=>{
+  if(!state.selHours.size){ toast('先に時間を選んでね'); return; }
+  const turnOn=!toggleState('awake').on;
+  selArr().forEach(h=>{ hour(state.selDate,h).awake=turnOn; });
+  persist(); renderAwake(); renderHourStrip(); toast(`中途覚醒を${turnOn?'記録':'取り消し'} ✓`);
+});
+document.getElementById('mood').addEventListener('click', e=>{
+  const b=e.target.closest('[data-mood]'); if(!b)return;
+  if(!state.selHours.size){ toast('先に時間を選んでね'); return; }
+  const v=+b.dataset.mood; selArr().forEach(h=>{ hour(state.selDate,h).mood=v; });
+  persist(); renderMood(); renderHourStrip(); toast('きぶんを記録 ✓');
+});
+document.getElementById('energy').addEventListener('click', e=>{
+  const b=e.target.closest('[data-energy]'); if(!b)return;
+  if(!state.selHours.size){ toast('先に時間を選んでね'); return; }
+  const v=+b.dataset.energy; selArr().forEach(h=>{ hour(state.selDate,h).fatigue=v; });
+  persist(); renderEnergy(); renderHourStrip(); toast('つかれ／元気を記録 ✓');
+});
+const memoEl=document.getElementById('memo');
+memoEl.addEventListener('input', ()=>{ if(!state.selHours.size) return; const val=memoEl.value; selArr().forEach(h=>{ hour(state.selDate,h).memo=val; }); });
+memoEl.addEventListener('blur', ()=>{ if(!state.selHours.size) return; persist(); renderHourStrip(); if(memoEl.value.trim()) toast('メモを保存 ✓'); });
+
+document.querySelectorAll('.tabbtn').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+document.querySelectorAll('[data-week]').forEach(b=>b.addEventListener('click',()=>{ state.reportWeek=fmt(addDays(parse(state.reportWeek),+b.dataset.week*7)); renderReport(); }));
+
+document.getElementById('gearBtn').addEventListener('click', openSheet);
+document.getElementById('sheetClose').addEventListener('click', closeSheet);
+document.getElementById('sheetBack').addEventListener('click', closeSheet);
+document.getElementById('reseedBtn').addEventListener('click', ()=>{ seed(); persist(); closeSheet(); (state.tab==='record')?renderRecord():renderReport(); toast('サンプルを読み込みました'); });
+
+/* ===================== 起動 ===================== */
+function init(){
+  const d=parse(TODAY);
+  document.getElementById('todayPill').textContent=`${d.getMonth()+1}/${d.getDate()}（${WD[d.getDay()]}）`;
+  const saved=storage.load();
+  if(saved && saved.records && Object.keys(saved.records).length){ state.records=saved.records; } else { seed(); persist(); }
+  setTab(state.tab);
+}
+init();
+</script>
+</body>
+</html>
